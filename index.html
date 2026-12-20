@@ -3,7 +3,7 @@
 <title>Worklog</title>
 <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0E0C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worklog">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/wl-32.png?v=6"><link rel="icon" type="image/png" sizes="192x192" href="icons/wl-192.png?v=6"><link rel="apple-touch-icon" href="icons/wl-180.png?v=6">
 <style>
 :root{color-scheme:light dark;--bg:#F4F5F7;--card:#fff;--elev:#fff;--tx:#14171A;--mu:#6B747C;--bd:rgba(20,30,25,.08);--fill:rgba(60,70,65,.07);--ac:#10A77A;--ac2:#1BC595;--l0:#ECEEF0;--err:#D1453B;
 --sh:0 1px 2px rgba(16,24,20,.04),0 12px 32px -16px rgba(16,24,20,.16);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -12,7 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overscroll-behavior-y:none}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 10px) 22px 10px;background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--bd)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.025em;min-width:120px}.brand i{width:22px;height:22px;border-radius:7px;background:linear-gradient(160deg,var(--ac2),var(--ac));box-shadow:0 2px 6px -1px color-mix(in srgb,var(--ac) 50%,transparent)}
-nav{display:flex;gap:2px;padding:3px;background:var(--fill);border-radius:12px;margin:0 auto}nav svg{display:none}
+nav.top{display:flex;gap:2px;padding:3px;background:var(--fill);border-radius:12px;margin:0 auto}nav.top svg{display:none}.tabbar{display:none}
 nav button{background:none;border:0;color:var(--mu);padding:7px 14px;border-radius:9px;font:inherit;font-weight:500;cursor:pointer;transition:all .25s var(--ease)}
 nav button:hover{color:var(--tx)}nav button.on{color:var(--tx);background:var(--elev);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px var(--bd)}
 main{max-width:1100px;margin:0 auto;padding:18px 22px 40px}
@@ -45,7 +45,7 @@ dialog[open]{animation:pop .3s var(--ease)}dialog::backdrop{background:rgba(8,12
 .fab{display:none}
 @media(max-width:760px){
  header{padding-left:18px;padding-right:18px}.brand{min-width:0}.add{display:none}
- nav{position:fixed;bottom:0;left:0;right:0;margin:0;border-radius:0;gap:0;padding:6px 6px calc(env(safe-area-inset-bottom) + 4px);background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--bd);z-index:6}
+ nav.top{display:none}.tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;margin:0;border-radius:0;gap:0;padding:6px 6px calc(env(safe-area-inset-bottom) + 4px);background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--bd);z-index:6}
  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:10px;border-radius:10px;background:none!important;box-shadow:none!important}nav button.on{color:var(--ac)}nav svg{display:block}
  main{padding:10px 16px calc(env(safe-area-inset-bottom) + 96px)}h1.lt{font-size:30px}.card{padding:16px;border-radius:20px}
  .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:7;width:56px;height:56px;border-radius:50%;border:0;color:#fff;font-size:30px;line-height:1;background:linear-gradient(180deg,var(--ac2),var(--ac));box-shadow:0 12px 28px -8px color-mix(in srgb,var(--ac) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .2s var(--ease)}.fab:active{transform:scale(.92)}
@@ -53,7 +53,7 @@ dialog[open]{animation:pop .3s var(--ease)}dialog::backdrop{background:rgba(8,12
  dialog::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--fill);margin:0 auto 14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><script>try{if(localStorage.getItem("wl_v")!=="5"){localStorage.setItem("wl_v","5");if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});if(window.caches)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})})}}catch(e){}</script>
+</style></head><body><script>try{if(localStorage.getItem("wl_v")!=="6"){localStorage.setItem("wl_v","6");if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});if(window.caches)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})})}}catch(e){}</script>
 <div id="app"><p class="empty" style="margin-top:20vh">Loading…</p></div><dialog id="dlg"></dialog><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
-<script src="worklog-extra.js?v=5"></script><script src="worklog.js?v=5"></script></body></html>
+<script src="worklog-extra.js?v=6"></script><script src="worklog.js?v=6"></script></body></html>

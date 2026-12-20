@@ -97,7 +97,7 @@ function setView() {
   return `<div class="card" style="max-width:480px"><h3>Goals and streaks (hours)</h3><form id="setf"><label>Daily goal</label><input name="d" type="number" step=".25" min="0" value="${h(c.daily_goal_minutes)}">
   <label>Weekly goal</label><input name="w" type="number" step=".25" min="0" value="${h(c.weekly_goal_minutes)}"><label>Monthly goal</label><input name="m" type="number" step=".25" min="0" value="${h(c.monthly_goal_minutes)}">
   <label>Minimum for a streak day</label><input name="s" type="number" step=".25" min="0" value="${h(c.streak_threshold_minutes)}"><p><button class="pri">Save settings</button></p></form>
-  <p class="sm">Signed in as ${esc(user.email)} · version 5</p><button class="gh" data-a="out">Log out</button></div>`;
+  <p class="sm">Signed in as ${esc(user.email)} · version 6</p><button class="gh" data-a="out">Log out</button></div>`;
 }
 const ICON = { dash: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', sess: '<path d="M4 6h16M4 12h16M4 18h10"/>', subj: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>', goals: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>', ana: '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>' };
 function render() {
@@ -106,8 +106,9 @@ function render() {
   if (recovery) return a.innerHTML = recView();
   const X = window.EXTRA, T = { dash: ['Dashboard', dashView], cal: ['Calendar', X.cal], sess: ['Sessions', sessView], subj: ['Subjects', subjView], goals: ['Goals', X.goals], ana: ['Analytics', X.ana], set: ['Settings', setView] };
   const tabBtn = ([k, v]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><span>${v[0]}</span></button>`;
+  const tabs = Object.entries(T).map(tabBtn).join('');
   const dateStr = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  a.innerHTML = `<header><div class="brand"><i></i>Worklog</div><nav>${Object.entries(T).map(tabBtn).join('')}</nav><button class="pri add" data-a="add">+ Add session</button></header><main><h1 class="lt">${S.tab === 'dash' ? 'Today' : T[S.tab][0]}</h1>${S.tab === 'dash' ? `<div class="subt">${dateStr}</div>` : ''}${S.loaded ? T[S.tab][1]() : '<p class="empty">Loading…</p>'}</main><button class="fab" data-a="add" aria-label="Add session">+</button>`;
+  a.innerHTML = `<header><div class="brand"><i></i>Worklog</div><nav class="top">${tabs}</nav><button class="pri add" data-a="add">+ Add session</button></header><nav class="tabbar">${tabs}</nav><main><h1 class="lt">${S.tab === 'dash' ? 'Today' : T[S.tab][0]}</h1>${S.tab === 'dash' ? `<div class="subt">${dateStr}</div>` : ''}${S.loaded ? T[S.tab][1]() : '<p class="empty">Loading…</p>'}</main><button class="fab" data-a="add" aria-label="Add session">+</button>`;
 }
 
 // ---- session form ----
