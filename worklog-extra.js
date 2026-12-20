@@ -1,6 +1,6 @@
 // Calendar, Goals, Analytics. Uses helpers from app.js at call time (byDay, streaks, stats, sessRow, openForm...).
-const E = { cal: null, yr: 'cur', rng: 90, subf: '', goals: [] };
-const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], wdi = d => (new Date(d + 'T00:00').getDay() + 6) % 7;
+const E = { cal: null, yr: 'cur', rng: 90, subf: '', goals: [], ss: '', sq: '', so: 'new' };
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], wdi = d => (new Date(d + 'T00:00').getDay() + 6) % 7;
 const lvlOf = m => m ? 1 + cfg().heatmap_thresholds.slice(1).filter(x => m >= x).length : 0;
 const shade = l => l ? `color-mix(in srgb,var(--ac) ${20 + l * 16}%,var(--l0))` : 'var(--l0)';
 const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`;
@@ -14,12 +14,12 @@ function calView() {
     return `<button data-x="day" data-id="${d}" style="background:${shade(lvlOf(m))};opacity:${inM ? 1 : .45};border:1px solid ${d === s.t ? 'var(--ac)' : 'var(--bd)'};border-radius:14px;padding:8px;min-height:64px;text-align:left;cursor:pointer;color:var(--tx);overflow:hidden"><div class="sm" style="color:inherit">${+d.slice(8)}</div><b style="font-size:13px">${m ? fmt(m) : ''}</b>${cnt[d] ? `<div class="sm" style="color:inherit;font-size:11px">${cnt[d]} session${cnt[d] > 1 ? 's' : ''}</div>` : ''}</button>`; });
   const title = new Date(E.cal + 'T00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   return `<div class="card"><div class="row" style="border:0"><button class="gh" data-x="cprev">←</button><b class="g" style="text-align:center">${title}</b><button class="gh" data-x="cnext">→</button><button class="gh" data-x="ctoday">Today</button></div>
-  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${WD.map(d => `<div class="sm" style="text-align:center">${d}</div>`).join('')}${cells.join('')}</div></div>`;
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">${Array.from({ length: 7 }, (_, i) => DOW[(P.weekStart + i) % 7]).map(d => `<div class="sm" style="text-align:center">${d}</div>`).join('')}${cells.join('')}</div></div>`;
 }
 function openDay(d) {
   const list = S.sessions.filter(x => x.session_date === d), by = {}; list.forEach(x => by[x.subject_id] = (by[x.subject_id] || 0) + x.duration_minutes);
-  $('#dlg').innerHTML = `<h3 style="margin-top:0">${d}</h3><div class="big">${fmt(byDay(list).get(d) || 0)}</div><div class="sm">${Object.entries(by).map(([k, v]) => esc(sub(k).name) + ' ' + fmt(v)).join(' · ')}</div>
-  <div style="margin-top:10px">${list.map(x => sessRow(x, 1)).join('') || '<div class="empty">No sessions this day.</div>'}</div><p style="text-align:right"><button class="gh" data-a="close">Close</button> <button class="pri" data-x="addon" data-id="${d}">+ Add session</button></p>`;
+  $('#dlg').innerHTML = `<h3 style="margin-top:0">${fd(d)}</h3><div class="big">${fmt(byDay(list).get(d) || 0)}</div><div class="sm">${Object.entries(by).map(([k, v]) => esc(sub(k).name) + ' ' + fmt(v)).join(' · ')}</div>
+  <div style="margin-top:10px">${list.map(x => sessRow(x, 1)).join('') || '<div class="empty">No sessions this day.</div>'}</div><p style="text-align:right">${list.length ? `<button class="gh danger" data-x="delday" data-id="${d}">Delete day</button> ` : ''}<button class="gh" data-a="close">Close</button> <button class="pri" data-x="addon" data-id="${d}">+ Add session</button></p>`;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 
@@ -28,7 +28,7 @@ const goalProg = g => { let t = 0; byDay(S.sessions.filter(x => x.session_date >
 function goalsView() {
   const t = today();
   return `<div class="card"><div class="row" style="border:0"><h3 class="g" style="margin:0">Goals</h3><button class="pri" data-x="goalnew">+ New goal</button></div>${E.goals.map(g => { const p = goalProg(g), pc = Math.min(100, p / g.target_minutes * 100);
-    return `<div class="row" style="display:block"><div style="display:flex;gap:8px"><b class="g">${esc(g.name)}</b><button class="gh" data-x="goaldel" data-id="${g.id}">Delete</button></div><div class="sm">${g.goal_type}${g.subject_id ? ' · ' + esc(sub(g.subject_id).name) : ''} · ${g.period_start} to ${g.period_end}${g.period_end < t ? ' · ended' : ''}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="sm">${fmt(p)} of ${fmt(g.target_minutes)} · ${Math.round(pc)}% · ${p >= g.target_minutes ? 'Completed' : fmt(g.target_minutes - p) + ' left'}</div></div>`; }).join('') || '<div class="empty">No goals yet. Create one for a week, a month, or a subject.</div>'}</div>`;
+    return `<div class="row" style="display:block"><div style="display:flex;gap:8px"><b class="g">${esc(g.name)}</b><button class="gh" data-x="goaldel" data-id="${g.id}">Delete</button></div><div class="sm">${g.goal_type}${g.subject_id ? ' · ' + esc(sub(g.subject_id).name) : ''} · ${g.period_start} to ${g.period_end}${g.period_end < t ? ' · ended' : ''}</div>${bar('g' + g.id, pc)}<div class="sm">${fmt(p)} of ${fmt(g.target_minutes)} · ${Math.round(pc)}% · ${p >= g.target_minutes ? 'Completed' : fmt(g.target_minutes - p) + ' left'}</div></div>`; }).join('') || '<div class="empty">No goals yet. Create one for a week, a month, or a subject.</div>'}</div>`;
 }
 function openGoal() {
   $('#dlg').innerHTML = `<form id="goalf"><h3 style="margin-top:0">New goal</h3><label>Name</label><input name="n" required maxlength="80"><div class="two"><div><label>Type</label><select name="t">${opt('daily', 'Daily')}${opt('weekly', 'Weekly', 'weekly')}${opt('monthly', 'Monthly')}${opt('custom', 'Custom range')}</select></div><div><label>Target (hours)</label><input name="h" type="number" step=".25" min=".25" required></div></div>
@@ -36,7 +36,7 @@ function openGoal() {
   <div class="two"><div><label>Start date</label><input name="a" type="date" value="${today()}" required></div><div><label>End date (custom only)</label><input name="b" type="date" value="${today()}"></div></div>
   <p style="text-align:right"><button type="button" class="gh" data-a="close">Cancel</button> <button class="pri">Save goal</button></p></form>`; if (!$('#dlg').open) $('#dlg').showModal();
 }
-window.EXTRA_NOTIFY = () => { try { const seen = JSON.parse(localStorage.getItem('wl_done') || '[]'), fresh = E.goals.filter(g => !seen.includes(g.id) && goalProg(g) >= g.target_minutes);
+window.EXTRA_NOTIFY = () => { if (!P.goalAlerts) return; try { const seen = JSON.parse(localStorage.getItem('wl_done') || '[]'), fresh = E.goals.filter(g => !seen.includes(g.id) && goalProg(g) >= g.target_minutes);
   if (fresh.length) { localStorage.setItem('wl_done', JSON.stringify([...seen, ...fresh.map(g => g.id)])); setTimeout(() => toast('Goal completed: ' + fresh.map(g => g.name).join(', ')), 600); } } catch { } };
 
 // ---- Analytics ----
@@ -50,7 +50,7 @@ function yearHeat(abd) {
     if (day < a || day > b) continue; if (m) { tot += m; hit.set(day, m); }
     cells += `<rect data-x="day" data-id="${day}" x="${28 + w * 16}" y="${20 + d * 16}" width="13" height="13" rx="3" style="fill:${shade(lvlOf(m))};cursor:pointer"><title>${day}: ${fmt(m)}</title></rect>`; }
   const st = streaks(hit, cfg().streak_threshold_minutes, b);
-  return `<div style="overflow-x:auto"><svg width="${28 + weeks * 16}" height="${20 + 7 * 16}">${lab}${[0, 2, 4].map(d => `<text x="0" y="${31 + d * 16}" font-size="10" fill="var(--mu)">${WD[d]}</text>`).join('')}${cells}</svg></div>
+  return `<div style="overflow-x:auto"><svg width="${28 + weeks * 16}" height="${20 + 7 * 16}">${lab}${[0, 2, 4].map(d => `<text x="0" y="${31 + d * 16}" font-size="10" fill="var(--mu)">${DOW[(P.weekStart + d) % 7]}</text>`).join('')}${cells}</svg></div>
   <div class="sm">${fmt(tot)} total · ${hit.size} active days · ${hit.size ? fmt(tot / hit.size) : '0h 0m'} per active day · longest streak ${st.longest} days</div>`;
 }
 function anaView() {
@@ -94,9 +94,11 @@ document.addEventListener('click', async e => {
   else if (k === 'ctoday') { E.cal = today().slice(0, 8) + '01'; render(); }
   else if (k === 'day') openDay(id);
   else if (k === 'addon') openForm({ session_date: id, entry_type: 'timed' });
+  else if (k === 'delday') { const n = S.sessions.filter(x => x.session_date === id).length; if (!ask(`Delete all ${n} session${n > 1 ? 's' : ''} on ${id}? This cannot be undone.`)) return;
+    const r = await sb.from('study_sessions').delete().eq('session_date', id); r.error ? toast(r.error.message, 1) : ($('#dlg').close(), await load(), render(), toast('Day deleted')); }
   else if (k === 'goalnew') openGoal();
-  else if (k === 'goaldel') { if (!confirm('Delete this goal?')) return; const r = await sb.from('study_goals').delete().eq('id', id); r.error ? toast(r.error.message, 1) : (await load(), render(), toast('Goal deleted')); }
-  else if (k === 'csv') { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, { list } = anaList();
+  else if (k === 'goaldel') { if (!ask('Delete this goal?')) return; const r = await sb.from('study_goals').delete().eq('id', id); r.error ? toast(r.error.message, 1) : (await load(), render(), toast('Goal deleted')); }
+  else if (k === 'csv' || k === 'csvall') { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, list = k === 'csv' ? anaList().list : S.sessions;
     const csv = ['date,subject,start,end,duration_minutes,focus,productivity,difficulty,notes', ...list.map(x => [x.session_date, sub(x.subject_id).name, x.start_time?.slice(0, 5), x.end_time?.slice(0, 5), x.duration_minutes, x.focus_rating, x.productivity_rating, x.difficulty_rating, x.notes].map(q).join(','))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'worklog-sessions.csv'; a.click(); }
 });
