@@ -5,20 +5,38 @@ const PAL = ['#10A77A', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6', '#14B8A6', '
 const DEF = { daily_goal_minutes: 360, weekly_goal_minutes: 2520, monthly_goal_minutes: 10800, streak_threshold_minutes: 120, heatmap_thresholds: [0, 120, 240, 360, 480] };
 const PD = { theme: 'system', accent: '#10A77A', size: 100, density: 'cozy', radius: 'round', motion: 'full', countup: true, weekStart: 1, timeFmt: '12h', dateFmt: 'DMY', durFmt: 'hm',
   goalAlerts: true, w_goals: true, w_avg: true, w_streak: true, w_trend: true, w_heat: true, w_subj: true, w_recent: true, trendDays: 30, heatDays: 30, recentN: 6,
-  defMode: 'timed', defMins: 60, showFocus: true, showProd: true, showDiff: true, showNotes: true, allowFuture: false, warnOverlap: true, confirmDel: true };
+  defMode: 'timed', defMins: 60, showFocus: true, showProd: true, showDiff: true, showNotes: true, allowFuture: false, warnOverlap: true, confirmDel: true, bg: '', card: '', txt: '', glow: false, glowColor: '', glowSize: 320, glowIntensity: 22, glowSoft: 70, glowLag: 80, glowBlend: 'screen', glowPulse: false, glowTouch: false };
 const ACC = ['#10A77A', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#EF4444', '#14B8A6', '#64748B'];
 let P = { ...PD }; try { P = { ...PD, ...JSON.parse(localStorage.getItem('wl_prefs') || '{}') }; } catch { }
 let NV = {}, BW = {};
 const ask = m => !P.confirmDel || confirm(m);
 const LT = { '--bg': '#F4F5F7', '--card': '#fff', '--elev': '#fff', '--tx': '#14171A', '--mu': '#6B747C', '--bd': 'rgba(20,30,25,.08)', '--fill': 'rgba(60,70,65,.07)', '--l0': '#ECEEF0', '--err': '#D1453B', '--sh': '0 1px 2px rgba(16,24,20,.04),0 12px 32px -16px rgba(16,24,20,.16)' };
-const DK = { '--bg': '#0B0E0C', '--card': '#151A17', '--elev': '#1D2420', '--tx': '#F3F6F4', '--mu': '#98A39C', '--bd': 'rgba(255,255,255,.08)', '--fill': 'rgba(255,255,255,.07)', '--l0': '#202824', '--err': '#EE6A60', '--sh': '0 1px 0 rgba(255,255,255,.04) inset,0 16px 36px -20px rgba(0,0,0,.75)' };
+const DK = { '--bg': '#000000', '--card': '#0C0D0C', '--elev': '#161817', '--tx': '#F5F7F6', '--mu': '#9AA39E', '--bd': 'rgba(255,255,255,.09)', '--fill': 'rgba(255,255,255,.08)', '--l0': '#1A1D1B', '--err': '#EE6A60', '--sh': '0 1px 0 rgba(255,255,255,.04) inset,0 16px 36px -20px rgba(0,0,0,.9)' };
+const isDark = () => P.theme === 'dark' || (P.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
 function applyPrefs() {
   const r = document.documentElement, st = r.style, dark = P.theme === 'dark' || (P.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   for (const k in LT) P.theme === 'system' ? st.removeProperty(k) : st.setProperty(k, (dark ? DK : LT)[k]);
   st.colorScheme = P.theme === 'system' ? 'light dark' : dark ? 'dark' : 'light';
+  if (P.bg) st.setProperty('--bg', P.bg);
+  if (P.card) { st.setProperty('--card', P.card); st.setProperty('--elev', `color-mix(in srgb,${P.card} 90%,#fff)`); }
+  if (P.txt) { st.setProperty('--tx', P.txt); st.setProperty('--mu', `color-mix(in srgb,${P.txt} 58%,${P.bg || (dark ? '#000' : '#F4F5F7')})`); }
+  if (P.bg || P.card || P.txt) { st.setProperty('--fill', 'color-mix(in srgb,var(--tx) 8%,transparent)'); st.setProperty('--bd', 'color-mix(in srgb,var(--tx) 10%,transparent)'); st.setProperty('--l0', 'color-mix(in srgb,var(--tx) 9%,var(--card))'); }
   st.setProperty('--ac', P.accent); st.setProperty('--ac2', `color-mix(in srgb,${P.accent} 72%,#fff)`);
-  st.setProperty('--r', { sharp: '10px', soft: '16px', round: '22px' }[P.radius]); st.zoom = P.size / 100; r.dataset.density = P.density; r.dataset.motion = P.motion;
+  st.setProperty('--r', { sharp: '10px', soft: '16px', round: '22px' }[P.radius]); st.zoom = P.size / 100; r.dataset.density = P.density; r.dataset.motion = P.motion; glowUpdate();
 }
+let G = null, gx = -999, gy = -999, tx = -999, ty = -999, graf = 0;
+function glowUpdate() {
+  if (!P.glow) { if (G) { G.remove(); G = null; cancelAnimationFrame(graf); } return; }
+  if (!G) { G = document.createElement('div'); G.id = 'glow'; document.body.appendChild(G);
+    const loop = () => { const k = Math.max(.03, 1 - P.glowLag / 100); gx += (tx - gx) * k; gy += (ty - gy) * k; if (G) G.style.transform = `translate3d(${gx}px,${gy}px,0)`; graf = requestAnimationFrame(loop); }; graf = requestAnimationFrame(loop); }
+  const c = P.glowColor || P.accent, z = P.glowSize;
+  Object.assign(G.style, { width: z + 'px', height: z + 'px', marginLeft: -z / 2 + 'px', marginTop: -z / 2 + 'px', background: `radial-gradient(circle closest-side,color-mix(in srgb,${c} ${P.glowIntensity}%,transparent),transparent ${P.glowSoft}%)`, mixBlendMode: P.glowBlend, animation: P.glowPulse ? 'gpulse 3.2s ease-in-out infinite' : 'none' });
+}
+document.addEventListener('pointermove', e => { if (e.pointerType === 'touch' && !P.glowTouch) return; tx = e.clientX; ty = e.clientY; if (gx < -500) { gx = tx; gy = ty; } if (G) G.style.visibility = 'visible'; });
+document.addEventListener('mouseout', e => { if (!e.relatedTarget && G) G.style.visibility = 'hidden'; });
+document.addEventListener('input', e => { const t = e.target;
+  if (t.dataset.pc) { P[t.dataset.pc] = t.value; applyPrefs(); savePrefs(); }
+  else if (t.dataset.pr) { P[t.dataset.pr] = +t.value; const v = t.closest('.row').querySelector('.val'); if (v) v.textContent = t.value + (t.dataset.u || ''); applyPrefs(); savePrefs(); } });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPrefs); } catch { }
 let saveT; function savePrefs() { localStorage.setItem('wl_prefs', JSON.stringify(P)); clearTimeout(saveT);
   saveT = setTimeout(async () => { if (!user) return; const np = { ...(S.settings.notification_preferences || {}), prefs: P }; S.settings.notification_preferences = np;
@@ -83,7 +101,8 @@ async function load() {
   const sp = S.settings.notification_preferences?.prefs; if (sp) { P = { ...PD, ...sp }; localStorage.setItem('wl_prefs', JSON.stringify(P)); applyPrefs(); }
   if (window.EXTRA_NOTIFY) EXTRA_NOTIFY();
 }
-const sub = id => S.subjects.find(s => s.id === id) || { name: 'Unknown', color: '#999' };
+const scol = c => c === '#10A77A' ? 'var(--ac)' : c;
+const sub = id => { const s = S.subjects.find(x => x.id === id) || { name: 'Unknown', color: '#999' }; return { ...s, color: scol(s.color) }; };
 const timeStr = s => s.start_time ? `${t12(s.start_time)} – ${t12(s.end_time)}` : 'duration only';
 
 // ---- views ----
@@ -101,7 +120,8 @@ const nm = (k, v, f = 'm') => `<span data-k="${k}" data-c="${v}" data-f="${f}">$
 const bar = (k, pct) => `<div class="bar"><i data-bk="${k}" data-w="${pct}" style="width:${BW[k] ?? 0}%"></i></div>`;
 const subWeek = id => { const wk = mondayOf(today()); return S.sessions.filter(x => x.subject_id === id && x.session_date >= wk).reduce((a, x) => a + x.duration_minutes, 0); };
 const progress = (label, v, target, k) => `<div class="card"><div class="lb">${label}</div><div class="big">${nm(k, v)}</div>${bar(k, target ? Math.min(100, v / target * 100) : 0)}<div class="sm">of ${fmt(target)} goal${target && v >= target ? ' · ✓ done' : ''}</div></div>`;
-const sessRow = (s, actions) => { const q = sub(s.subject_id); return `<div class="row"><span class="dot" style="background:${esc(q.color)}"></span><div class="g"><b>${esc(q.name)}</b> <span class="sm">${fd(s.session_date)} · ${timeStr(s)}${s.focus_rating ? ' · focus ' + s.focus_rating + '/5' : ''}</span>${s.notes ? `<div class="sm">${esc(s.notes)}</div>` : ''}</div><b>${fmt(s.duration_minutes)}</b>${actions ? `<button class="gh" data-a="edit" data-id="${s.id}">Edit</button><button class="gh" data-a="del" data-id="${s.id}">Delete</button>` : ''}</div>`; };
+const meta = (...p) => p.filter(Boolean).map(x => `<span class="nw">${x}</span>`).join(' · ');
+const sessRow = (s, actions) => { const q = sub(s.subject_id); return `<div class="row"><span class="dot" style="background:${esc(q.color)}"></span><div class="g"><div class="tl">${esc(q.name)}</div><div class="sm">${meta(fd(s.session_date), timeStr(s), s.focus_rating ? 'Focus ' + s.focus_rating + '/5' : '')}</div>${s.notes ? `<div class="sm note">${esc(s.notes)}</div>` : ''}</div><b class="dur">${fmt(s.duration_minutes)}</b>${actions ? `<div class="acts"><button class="gh" data-a="edit" data-id="${s.id}">Edit</button><button class="gh danger" data-a="del" data-id="${s.id}">Delete</button></div>` : ''}</div>`; };
 
 function dashView() {
   const c = cfg(), s = stats();
@@ -115,7 +135,7 @@ function dashView() {
   const subs = Object.entries(bySub).sort((a, b) => b[1] - a[1]), top = subs[0]?.[1] || 1, st = streaks(s.bd, c.streak_threshold_minutes, s.t);
   const top1 = (P.w_goals ? progress('Today', s.day, c.daily_goal_minutes, 'today') + progress('This week', s.week, c.weekly_goal_minutes, 'week') + progress('This month', s.month, c.monthly_goal_minutes, 'month') : '')
     + (P.w_avg ? `<div class="card"><div class="lb">Daily average this week</div><div class="big">${nm('avg', avg)}</div><div class="sm ${diff >= 0 ? 'up' : 'dn'}">${diff >= 0 ? '↑' : '↓'} ${fmt(Math.abs(diff))} vs last week’s average</div></div>` : '')
-    + (P.w_streak ? `<div class="card"><div class="lb">Streak (days ≥ ${fmt(c.streak_threshold_minutes)})</div><div class="big">${nm('streak', st.cur, 'd')}</div><div class="sm">Longest ${st.longest} · ${st.active} qualifying days</div></div>` : '');
+    + (P.w_streak ? `<div class="card"><div class="lb">Streak</div><div class="big">${nm('streak', st.cur, 'd')}</div><div class="sm">${meta('Longest ' + st.longest, st.active + ' days of ' + fmt(c.streak_threshold_minutes) + '+')}</div></div>` : '');
   const ch = (P.w_trend ? `<div class="card"><h3>Last ${n} days</h3><svg viewBox="0 0 600 160" width="100%"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".28"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#tg)" points="0,150 ${line} 600,150"/><polyline class="draw" pathLength="1" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="transparent"><title>${days[i]}: ${fmt(vals[i])}</title></circle>`).join('')}</svg></div>` : '')
     + (P.w_heat ? `<div class="card"><h3>Study days · last ${hd}</h3><div class="heat">${heat}</div></div>` : '')
     + (P.w_subj ? `<div class="card"><h3>Subjects this month</h3>${subs.map(([id, m]) => `<div class="sm" style="margin-top:8px">${esc(sub(id).name)} · ${nm('s' + id, m)}</div><div class="bar"><i data-bk="s${id}" data-w="${m / top * 100}" style="width:${BW['s' + id] ?? 0}%;background:${esc(sub(id).color)}"></i></div>`).join('') || '<div class="empty">Nothing this month.</div>'}</div>` : '')
@@ -132,7 +152,7 @@ function sessView() {
 function subjView() {
   const tot = {}; S.sessions.forEach(x => tot[x.subject_id] = (tot[x.subject_id] || 0) + x.duration_minutes);
   return `<div class="card"><h3>Add subject</h3><form id="subf" class="two"><input name="name" placeholder="e.g. Physics" required maxlength="80"><button class="pri">Add subject</button></form></div><div class="card" style="margin-top:14px"><h3>Subjects</h3>
-  ${S.subjects.map(x => `<div class="row"><span class="dot" style="background:${esc(x.color)}"></span><div class="g"><b>${esc(x.name)}</b>${x.is_archived ? ' <span class="sm">archived</span>' : ''}<div class="sm">${fmt(tot[x.id] || 0)} recorded${x.weekly_target_minutes ? ` · this week ${fmt(subWeek(x.id))} of ${fmt(x.weekly_target_minutes)}` : ''}</div></div><button class="gh" data-a="subedit" data-id="${x.id}">Edit</button><button class="gh" data-a="arch" data-id="${x.id}">${x.is_archived ? 'Restore' : 'Archive'}</button><button class="gh danger" data-a="subdel" data-id="${x.id}">Delete</button></div>`).join('') || '<div class="empty">No subjects yet.</div>'}</div>`;
+  ${S.subjects.map(x => `<div class="row"><span class="dot" style="background:${esc(scol(x.color))}"></span><div class="g"><b>${esc(x.name)}</b>${x.is_archived ? ' <span class="sm">archived</span>' : ''}<div class="sm">${meta(fmt(tot[x.id] || 0) + ' recorded', x.weekly_target_minutes ? 'this week ' + fmt(subWeek(x.id)) + ' of ' + fmt(x.weekly_target_minutes) : '')}</div></div><button class="gh" data-a="subedit" data-id="${x.id}">Edit</button><button class="gh" data-a="arch" data-id="${x.id}">${x.is_archived ? 'Restore' : 'Archive'}</button><button class="gh danger" data-a="subdel" data-id="${x.id}">Delete</button></div>`).join('') || '<div class="empty">No subjects yet.</div>'}</div>`;
 }
 function setView() {
   const c = cfg(), h = m => +(m / 60).toFixed(2);
@@ -140,10 +160,15 @@ function setView() {
   const tog = (k, l, sb2) => `<div class="row"><div class="g">${l}${sb2 ? `<div class="sm">${sb2}</div>` : ''}</div><label class="sw"><input type="checkbox" data-p="${k}" ${P[k] ? 'checked' : ''}><i></i></label></div>`;
   const hrs = (k, l) => `<div class="row"><div class="g">${l}</div><input class="inl" style="width:92px" type="number" step=".25" min="0" data-db="${k}" value="${h(c[k])}"></div>`;
   const sec = (t, b) => `<div class="card" style="margin-bottom:16px"><h3>${t}</h3>${b}</div>`, nums = a => a.map(([x]) => [x, x]);
-  const o = (arr, f = v => v) => arr.map(v => [v, f(v)]);
+  const o = (arr, f = v => v) => arr.map(v => [v, f(v)]), dk = isDark();
+  const pick = (k, l, d, s2, rst = '') => `<div class="row"><div class="g">${l}${s2 ? `<div class="sm">${s2}</div>` : ''}</div><input type="color" class="clr" data-pc="${k}" value="${P[k] || d}"><button class="gh" data-a="setp" data-pk="${k}" data-id="${rst}">Reset</button></div>`;
+  const rng = (k, l, mn, mx, stp, u) => `<div class="row"><div class="g">${l}</div><span class="val sm">${P[k]}${u}</span><input class="inl" type="range" data-pr="${k}" data-u="${u}" min="${mn}" max="${mx}" step="${stp}" value="${P[k]}"></div>`;
   return `<div style="max-width:580px">`
-  + sec('Appearance', sel('theme', 'Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]) + `<div class="row"><div class="g">Accent color</div><div class="swatches">${ACC.map(a => `<button class="swatch ${P.accent === a ? 'on' : ''}" data-a="setp" data-k="accent" data-id="${a}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}</div></div>`
+  + sec('Appearance', sel('theme', 'Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]) + `<div class="row"><div class="g">Accent color</div><div class="swatches">${ACC.map(a => `<button class="swatch ${P.accent === a ? 'on' : ''}" data-a="setp" data-pk="accent" data-id="${a}" style="background:${a}" aria-label="Accent ${a}"></button>`).join('')}</div></div>`
     + sel('size', 'Text size', [[90, 'Small'], [100, 'Default'], [110, 'Large'], [120, 'Extra large']]) + sel('density', 'Spacing', [['cozy', 'Comfortable'], ['compact', 'Compact']]) + sel('radius', 'Corners', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]))
+  + sec('Colors', pick('accent', 'Accent', '#10A77A', 'Buttons, charts and highlights', '#10A77A') + pick('bg', 'Background', dk ? '#000000' : '#F4F5F7', 'Page background') + pick('card', 'Cards', dk ? '#0C0D0C' : '#FFFFFF', 'Panels and sheets') + pick('txt', 'Text', dk ? '#F5F7F6' : '#14171A', 'Main text color'))
+  + sec('Cursor glow', tog('glow', 'Glow around cursor', 'A soft light that follows your pointer') + pick('glowColor', 'Glow color', P.accent, 'Defaults to your accent') + rng('glowSize', 'Size', 80, 700, 10, 'px') + rng('glowIntensity', 'Brightness', 3, 60, 1, '%') + rng('glowSoft', 'Softness', 30, 100, 1, '%') + rng('glowLag', 'Smoothness', 0, 95, 1, '%')
+    + sel('glowBlend', 'Blend', [['screen', 'Light'], ['normal', 'Normal'], ['overlay', 'Overlay'], ['plus-lighter', 'Intense']]) + tog('glowPulse', 'Breathing pulse') + tog('glowTouch', 'Show on touch screens'))
   + sec('Motion', sel('motion', 'Animations', [['full', 'On'], ['off', 'Off']]) + tog('countup', 'Count-up numbers', 'Totals tick up when a screen opens or you log time'))
   + sec('Time and dates', sel('weekStart', 'Week starts on', [[1, 'Monday'], [0, 'Sunday']]) + sel('timeFmt', 'Time format', [['12h', '12-hour'], ['24h', '24-hour']]) + sel('dateFmt', 'Date format', [['DMY', '31/12/2026'], ['MDY', '12/31/2026'], ['YMD', '2026-12-31']]) + sel('durFmt', 'Duration format', [['hm', '2h 30m'], ['dec', '2.5h'], ['colon', '2:30']]))
   + sec('Goals and streaks', hrs('daily_goal_minutes', 'Daily goal (hours)') + hrs('weekly_goal_minutes', 'Weekly goal (hours)') + hrs('monthly_goal_minutes', 'Monthly goal (hours)') + hrs('streak_threshold_minutes', 'Streak day minimum (hours)')
@@ -153,7 +178,7 @@ function setView() {
   + sec('Logging', sel('defMode', 'Default entry', [['timed', 'Start and end time'], ['duration', 'Duration only']]) + sel('defMins', 'Default duration', o([15, 30, 45, 60, 90, 120, 180], v => fmt(v))) + tog('showFocus', 'Focus rating') + tog('showProd', 'Productivity rating') + tog('showDiff', 'Difficulty rating') + tog('showNotes', 'Notes field')
     + tog('allowFuture', 'Allow future dates') + tog('warnOverlap', 'Warn about overlaps') + tog('confirmDel', 'Confirm before deleting'))
   + sec('Data', `<div class="row"><div class="g">Export all sessions<div class="sm">CSV file, opens in Excel or Sheets</div></div><button class="gh" data-x="csvall">Export</button></div>`)
-  + sec('Account', `<p class="sm" style="margin-top:0">Signed in as ${esc(user.email)} · version 8</p><button class="gh" data-a="out">Log out</button>`)
+  + sec('Account', `<p class="sm" style="margin-top:0">Signed in as ${esc(user.email)} · version 9</p><button class="gh" data-a="out">Log out</button>`)
   + `<div class="card"><h3>Danger zone</h3><p class="sm" style="margin-top:0">These permanently delete your data and cannot be undone.</p>
   <div class="row"><div class="g">All study sessions<div class="sm">Keeps your subjects and goals</div></div><button class="gh danger" data-a="wipe" data-id="sessions">Delete</button></div>
   <div class="row"><div class="g">Everything<div class="sm">Sessions, goals and subjects</div></div><button class="gh danger" data-a="wipe" data-id="all">Delete all</button></div></div></div>`;
@@ -222,7 +247,7 @@ document.addEventListener('change', async e => { const t = e.target;
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]'); if (!el) return; e.preventDefault(); const id = el.dataset.id, a = el.dataset.a;
   if (a === 'tab') { S.tab = id; S.enter = true; NV = {}; BW = {}; window.scrollTo(0, 0); render(); }
-  else if (a === 'setp') setP(el.dataset.k, id);
+  else if (a === 'setp') setP(el.dataset.pk, id);
   else if (a === 'subedit') openSub(id);
   else if (a === 'add') openForm();
   else if (a === 'close') $('#dlg').close();
