@@ -1,0 +1,19 @@
+@import "tailwindcss";
+:root{color-scheme:dark}
+body{background:#0B0D0E;color:#EDEFF0;font:14px/1.5 Inter,system-ui,sans-serif}
+input,select,textarea{@apply min-w-0 rounded-md border border-[#272C2D] bg-[#111415] px-3 py-2}
+button{@apply rounded-md border border-[#272C2D] bg-[#171A1B] px-3 py-2 cursor-pointer disabled:opacity-50}
+button.go{@apply border-[#3ECF8E] bg-[#3ECF8E] text-[#0B0D0E] font-medium}
+:focus-visible{outline:2px solid #3ECF8E;outline-offset:2px}
+h2{@apply text-base font-semibold mt-8 mb-3}
+.muted{color:#92999B}
+.shell{@apply md:grid md:grid-cols-[200px_1fr] min-h-screen}
+nav{@apply flex gap-1 overflow-x-auto border-b md:border-b-0 md:border-r border-[#272C2D] bg-[#111415] p-3 md:flex-col}
+nav button{@apply border-0 bg-transparent text-left whitespace-nowrap}
+nav button[aria-current]{@apply bg-[#171A1B] text-[#3ECF8E]}
+main{@apply w-full max-w-5xl min-w-0 p-4 md:p-8}
+.row{@apply flex flex-wrap items-center gap-2}
+.stats{@apply grid grid-cols-2 md:grid-cols-4 gap-px bg-[#272C2D] border border-[#272C2D]}
+.stats div{@apply bg-[#111415] p-4}
+.stats b{@apply block text-xl tabular-nums}
+.line{@apply flex flex-wrap justify-between gap-2 border-b border-[#272C2D] py-3}
